@@ -109,3 +109,11 @@ def test_reference_queries_run(conn):
     for q in evaluation.load_questions():
         cols, rows, _ = engine.run_sql(conn, q["sql"])
         assert rows, q["id"]
+
+
+def test_why_different():
+    import evaluation
+    ref = [("East", 10.0), ("West", 20.0)]
+    assert evaluation.why_different(ref, [("East", 10.0)]) == "returned 1 rows, expected 2"
+    assert evaluation.why_different(ref, [("East", 12.0), ("West", 20.0)]) == "values differ from the reference"
+    assert evaluation.why_different(ref, list(reversed(ref))) == "right values, wrong order"
