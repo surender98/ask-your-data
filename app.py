@@ -311,7 +311,7 @@ n_eval = len(evaluation.load_questions())
 st.markdown('<h2 class="section-title">How accurate is it?</h2>', unsafe_allow_html=True)
 st.markdown(f'<p class="section-lede">{n_eval} test questions, each with a hand-written reference query. A question passes '
             'when the model\'s query returns the same result, allowing for rounding and column order. '
-            f'Running the test uses {n_eval} of your {MAX_QUESTIONS} questions and takes about a minute.</p>', unsafe_allow_html=True)
+            f'Running the test uses {n_eval} of your {MAX_QUESTIONS} questions and takes one to three minutes.</p>', unsafe_allow_html=True)
 if st.button(f"Run the {n_eval}-question test"):
     if st.session_state.count + n_eval > MAX_QUESTIONS:
         st.markdown('<div class="notice fail">Not enough questions left in this visit to run the test. Reload the page to start again.</div>',
@@ -336,3 +336,8 @@ if st.session_state.get("eval"):
     st.dataframe(pd.DataFrame([{"Question": r["question"], "Result": "Pass" if r["passed"] else "Fail",
                                 "SQL fixes": r["repairs"], "Seconds": r["seconds"], "Note": r["note"]} for r in results]),
                  use_container_width=True, hide_index=True)
+    for r in results:
+        if not r["passed"] and r["sql"]:
+            with st.expander(f"Why it failed: {r['question']}"):
+                st.markdown(f"{r['note'][:1].upper() + r['note'][1:]}. The model's query:")
+                st.code(pretty_sql(r["sql"]), language="sql", wrap_lines=True)
