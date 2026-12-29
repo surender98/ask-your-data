@@ -41,6 +41,15 @@ LLM_API_KEY=your_key python eval/run_eval.py
 
 It writes a table of results to `eval/results.md`.
 
+**Results on the live demo, 29 Dec 2026, with `openai/gpt-oss-20b` on Groq:**
+
+| Run | Correct | SQL fixes needed |
+| --- | --- | --- |
+| 1 | 11 of 12 | 0 |
+| 2 | 12 of 12 | 0 |
+
+The one miss in run 1 was the return-rate question; it passed in run 2 and when asked on its own. The model doesn't always write the same query twice, which is why the test is worth running more than once. On Groq's free tier, later questions in a run take about 13 seconds each instead of about 1, because the API client waits out the rate limit.
+
 ## The data
 
 Two years (2024 and 2025) of orders for a fictional home-goods retailer with 12 stores across four regions of India: 9,000 orders, 14,625 order lines, 18 products and 1,200 customers. `data.py` generates it from a fixed seed when the app starts, so every run has the same numbers and the test answers never change. It has a festive-season peak in October and November, online sales growing from 2024 to 2025, and one store with a return-rate problem to find.
