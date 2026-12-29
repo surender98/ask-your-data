@@ -60,6 +60,15 @@ def results_match(ref_rows, got_rows, ordered=False):
     return True
 
 
+def why_different(ref_rows, got_rows):
+    """A short reason a result didn't match, for the results table."""
+    if len(ref_rows) != len(got_rows):
+        return f"returned {len(got_rows)} rows, expected {len(ref_rows)}"
+    if not results_match(ref_rows, got_rows, ordered=False):
+        return "values differ from the reference"
+    return "right values, wrong order"
+
+
 def evaluate(conn, schema, settings, questions=None, on_result=None):
     """Run every reference question through the pipeline and score it."""
     questions = questions or load_questions()
@@ -71,6 +80,8 @@ def evaluate(conn, schema, settings, questions=None, on_result=None):
         ok = (not res.error and not res.cannot_answer
               and results_match(ref_rows, res.rows, q.get("ordered", False)))
         note = res.error or (f"cannot answer: {res.cannot_answer}" if res.cannot_answer else "")
+        if not ok and not note:
+            note = why_different(ref_rows, res.rows)
         row = {"id": q["id"], "question": q["question"], "passed": ok, "repairs": res.repairs,
                "seconds": round(time.perf_counter() - t0, 1), "note": note, "sql": res.sql}
         results.append(row)
